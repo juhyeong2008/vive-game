@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>졸라맨 1대1 대전 게임 격투</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            background-color: #f0f0f0;
+            border: 4px solid #fff;
+            box-shadow: 0px 0px 20px rgba(255, 255, 255, 0.2);
+        }
+        #info {
+            position: absolute;
+            top: 20px;
+            text-align: center;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="info">
+        <h2>졸라맨 1대1 대전 (기본 틀)</h2>
+        <p>🔴 ggol1 (왼쪽): A (뒤로) / D (앞으로)</p>
+        <p>🔵 ggol2 (오른쪽): J (앞으로) / L (뒤로)</p>
+    </div>
+
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // 키 입력 상태 저장 객체
+        const keys = {};
+
+        // 1. 캐릭터 두 개의 이름 및 초기 상태 설정 (4. 서로 마주보고 시작)
+        const ggol1 = {
+            name: "ggol1",
+            x: 150,
+            y: 300,
+            speed: 5,
+            direction: 1, // 1: 오른쪽 봄, -1: 왼쪽 봄
+            color: "red"
+        };
+
+        const ggol2 = {
+            name: "ggol2",
+            x: 650,
+            y: 300,
+            speed: 5,
+            direction: -1, // 서로 마주보게 하기 위해 왼쪽을 보게 설정
+            color: "blue"
+        };
+
+        // 키보드 이벤트 리스너
+        window.addEventListener("keydown", (e) => {
+            keys[e.key.toLowerCase()] = true;
+        });
+
+        window.addEventListener("keyup", (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+
+        // 졸라맨 그리기 함수
+        function drawStickman(player) {
+            ctx.strokeStyle = player.color;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+
+            // 머리
+            ctx.arc(player.x, player.y - 60, 15, 0, Math.PI * 2);
+            // 몸통
+            ctx.moveTo(player.x, player.y - 45);
+            ctx.lineTo(player.x, player.y - 15);
+            
+            // 팔 (보는 방향(direction)에 따라 약간 다르게 그려짐)
+            ctx.moveTo(player.x - 20 * player.direction, player.y - 35);
+            ctx.lineTo(player.x + 20 * player.direction, player.y - 35);
+            
+            // 다리
+            ctx.moveTo(player.x, player.y - 15);
+            ctx.lineTo(player.x - 15, player.y);
+            ctx.moveTo(player.x, player.y - 15);
+            ctx.lineTo(player.x + 15, player.y);
+            
+            ctx.stroke();
+
+            // 이름 표시
+            ctx.fillStyle = player.color;
+            ctx.font = "16px Arial";
+            ctx.fillText(player.name, player.x - 20, player.y - 85);
+        }
+
+        // 캐릭터 업데이트 (움직임 로직)
+        function update() {
+            // 2. ggol1 조작: A(뒤로, 왼쪽), D(앞으로, 오른쪽)
+            if (keys['a']) ggol1.x -= ggol1.speed;
+            if (keys['d']) ggol1.x += ggol1.speed;
+
+            // 3. ggol2 조작: J(앞으로, 왼쪽으로 이동), L(뒤로, 오른쪽으로 이동)
+            // 서로 마주보고 있으므로 ggol2에게는 '왼쪽'이 앞으로 가는 것입니다.
+            if (keys['j']) ggol2.x -= ggol2.speed;
+            if (keys['l']) ggol2.x += ggol2.speed;
+
+            // 화면 밖으로 나가지 못하게 맵 경계 제한
+            if (ggol1.x < 20) ggol1.x = 20;
+            if (ggol1.x > canvas.width - 20) ggol1.x = canvas.width - 20;
+            if (ggol2.x < 20) ggol2.x = 20;
+            if (ggol2.x > canvas.width - 20) canvas.width - 20;
+        }
+
+        // 게임 루프
+        function gameLoop() {
+            // 화면 지우기 (잔상 제거)
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 바닥 선 그리기
+            ctx.strokeStyle = "#999";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 300);
+            ctx.lineTo(canvas.width, 300);
+            ctx.stroke();
+
+            // 업데이트 및 그리기
+            update();
+            drawStickman(ggol1);
+            drawStickman(ggol2);
+
+            // 다음 프레임 실행
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 게임 시작
+        gameLoop();
+    </script>
+</body>
+</html>
